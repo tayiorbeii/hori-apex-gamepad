@@ -1,0 +1,7 @@
+{
+  "name": "hori-apex-gamepad",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test hori.test.mjs" },
+  "engines": { "node": ">=24" }
+}
