@@ -2,11 +2,13 @@
 // Gamepad layout. The pedal buttons (6/7) duplicate the independent axes.
 export type WheelCamera = {
   x: number; y: number; step: boolean; seconds: number;
-  pan: number; rotateField: number; zoom: number; view?: 'Spotter' | 'Overhead'; reset: boolean;
+  expand: boolean; pan: number; rotateField: number; zoom: number; view?: 'Spotter' | 'Overhead'; reset: boolean;
 };
 const square = 1 << 0, cross = 1 << 1, circle = 1 << 2, triangle = 1 << 3;
 const reverse = 1 << 4, forward = 1 << 5, l3 = 1 << 10, r3 = 1 << 11;
-const bindings = square | cross | circle | triangle | reverse | forward | l3 | r3;
+// Provisional raw PS4 button numbers, pending a physical check.
+const share = 1 << 8, optionsIndex = 9;
+const bindings = share | square | cross | circle | triangle | reverse | forward | l3 | r3;
 
 export type Gear = 'Forward' | 'Reverse';
 export type WheelInput = {
@@ -83,18 +85,25 @@ export class Hori {
     const pan = Number(!!(buttons & circle)) - Number(!!(buttons & square));
     const zoom = Number(!!(buttons & triangle)) - Number(!!(buttons & cross));
     const rotateField = pressed & (square | circle) ? pan : 0;
+    const expand = !!(pressed & share);
     const view = pressed & l3 ? 'Spotter' : pressed & r3 ? 'Overhead' : undefined;
     return {
       gear: this.gear, steering: this.steering ? steering : undefined, brake,
       throttle: brake ? 0 : this.gear === 'Reverse' ? -throttle : throttle,
-      camera: x || y || pan || zoom || view ?
-        { x, y, seconds, step, pan, rotateField, zoom, view, reset: !!(pressed & triangle) } : undefined,
+      camera: x || y || pan || zoom || view || expand ?
+        { x, y, seconds, step, expand, pan, rotateField, zoom, view, reset: !!(pressed & triangle) } : undefined,
     };
   }
 }
 
-function restartPressed(pad: Gamepad) {
-  return pad.buttons[4]?.pressed && pad.buttons[5]?.pressed;
+// Exclude all driving, camera and duplicate pedal buttons from assignment.
+export function availableRestartButton(index: number) {
+  return Number.isInteger(index) && index >= 8 && index < 14 && !(bindings & (1 << index));
+}
+
+function restartPressed(pad: Gamepad, extra?: number) {
+  return pad.buttons[optionsIndex]?.pressed || (pad.buttons[4]?.pressed && pad.buttons[5]?.pressed) ||
+    (extra !== undefined && availableRestartButton(extra) && pad.buttons[extra]?.pressed);
 }
 
 // The results screen can poll this independently of the driving loop.
@@ -107,10 +116,10 @@ export class RestartHold {
     this.index = this.since = undefined;
   }
 
-  poll(pad: Gamepad | null | undefined, now: number): boolean {
+  poll(pad: Gamepad | null | undefined, now: number, extra?: number): boolean {
     if (!pad || pad.index !== this.index) this.release();
     if (!pad) return false;
-    if (!restartPressed(pad)) {
+    if (!restartPressed(pad, extra)) {
       this.index = pad.index;
       this.since = undefined;
     } else if (this.index === pad.index) {

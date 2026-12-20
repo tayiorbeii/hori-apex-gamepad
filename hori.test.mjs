@@ -81,3 +81,21 @@ test('restart requires release and a fresh hold after focus loss or disconnect',
   hold.poll(null, 3300);
   assert.equal(poll(4400), false);
 });
+
+test('rays toggles once per tap and only a deliberate hamburger hold restarts', () => {
+  const { buttons, read } = fixture();
+  const hold = new RestartHold();
+  const pad = { index: 0, buttons };
+  hold.poll(pad, 0);
+  buttons[8].pressed = true;
+  assert.equal(read().camera.expand, true);
+  assert.equal(read().camera, undefined);
+  assert.equal(hold.poll(pad, 1000, 8), false);
+  assert.equal(hold.poll(pad, 1900, 8), false);
+  buttons[8].pressed = false;
+  buttons[9].pressed = true;
+  assert.equal(read().camera, undefined);
+  assert.equal(hold.poll(pad, 2000), false);
+  assert.equal(hold.poll(pad, 2800), true);
+  assert.equal(hold.poll(pad, 3800), false);
+});

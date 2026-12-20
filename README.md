@@ -18,6 +18,8 @@ Tested on Apple Silicon macOS in Burrow (Chromium) with USB `0f0d:0156`, an empt
 | D-pad | Axes 2 / 5 | Orbit in Spotter. Rotate hitch camera in Overhead. |
 | Square / Circle | Buttons 0 / 2 | Pan left / right in Spotter. Rotate the playfield in Overhead. |
 | Triangle / Cross | Buttons 3 / 1 | Zoom in / out in Spotter. Triangle resets both Overhead rotations. |
+| Rays (Share) | Button 8, provisional | Toggle the expanded desktop view on press via `camera.expand`. |
+| ☰ (Options) | Button 9, provisional | Hold for 0.8 seconds to restart. |
 | L3 / R3 | Buttons 10 / 11 | Spotter / Overhead. L3 in Spotter changes sides. |
 
 ## Integrate
@@ -44,4 +46,4 @@ Run `npm test` with Node.js 24 or newer. Tests use synthetic data. No hardware o
 
 ## Restart a level
 
-Hold both paddles for 0.8 seconds. Release them before trying again. To support this on a results screen, create a `RestartHold` instance and poll `hold.poll(horiPad(), performance.now())` about every 50 ms while focused, even when the physics loop stops. A true result requests one restart. Call `hold.release()` on blur, disconnect or visibility change.
+Hold ☰ or both paddles for 0.8 seconds. Release before trying again. The Share and Options numbers still need hardware confirmation. To support this on a results screen, create a `RestartHold` instance and poll `hold.poll(horiPad(), performance.now())` about every 50 ms while focused, even when the physics loop stops. A true result requests one restart. Call `hold.release()` on blur, disconnect or visibility change.
